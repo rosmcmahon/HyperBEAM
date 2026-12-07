@@ -73,6 +73,8 @@ export class AddonComponent extends pulumi.ComponentResource {
             } : {}),
             'rate-limit-exempt': ['10.89.0.1'],
             'rate-limit-requests': 1_000_000,
+            /* max bundle size for mode=full, held in memory (default 256 MiB) */
+            'arweave-max-range': 2 * 1024 * 1024 * 1024, // 2gb
         }, null, 2)
         const startScript = fs.readFileSync(path.join(import.meta.dirname, '../start.sh'), 'utf-8')
 
