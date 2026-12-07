@@ -63,8 +63,8 @@ export class AddonComponent extends pulumi.ComponentResource {
          * unsent reports wait in shepherd-feed-dir, on the volume and outside the cache that start.sh clears */
         const feedUrl = extConfig.SHEPHERD_FEED_URL ?? (config.services.indexer ? 'http://indexer-next:85/feed' : '')
         /* JSON keeps option types; the node refuses to start if this fails to load.
-         * indexer-next calls this node through the published port, so HyperBEAM
-         * sees the shepherd bridge gateway pinned in infra/index.ts. */
+         * the node is private (127.0.0.1 and the docker network), so the rate limit is lifted for shepherd's
+         * raw= offset lookups. 10.89.0.1 is the bridge gateway that tunnelled requests arrive from. */
         const nodeConfig = JSON.stringify({
             ...(feedUrl ? {
                 'on': { 'start': { 'device': 'shepherd-feed@1.0', 'path': 'install' } },
@@ -72,6 +72,7 @@ export class AddonComponent extends pulumi.ComponentResource {
                 'shepherd-feed-dir': '/data/shepherd-feed',
             } : {}),
             'rate-limit-exempt': ['10.89.0.1'],
+            'rate-limit-requests': 1_000_000,
         }, null, 2)
         const startScript = fs.readFileSync(path.join(import.meta.dirname, '../start.sh'), 'utf-8')
 
